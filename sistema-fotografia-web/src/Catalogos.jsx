@@ -158,7 +158,7 @@ function Catalogo({ tipo }) {
   return (
     <section className="panel catalogo-panel">
       <div className="panel-encabezado catalogo-cabecera">
-        <div><h2>{config.titulo}</h2><p>Consulta y administra información real de SQL Server.</p></div>
+        <div><h2>{config.titulo}</h2><p>Consulta y administra la información del estudio.</p></div>
         <button type="button" className="boton-primario" onClick={nuevo}>+ Nuevo {config.singular}</button>
       </div>
       <div className="catalogo-herramientas">
@@ -187,7 +187,7 @@ function Catalogo({ tipo }) {
         </form>
       )}
       {cargando ? (
-        <div className="estado-vacio"><p>Consultando la API...</p></div>
+        <div className="estado-vacio"><p>Cargando registros...</p></div>
       ) : filtrados.length === 0 ? (
         <div className="estado-vacio"><h3>No hay registros para mostrar</h3><p>Agrega uno nuevo o cambia la búsqueda.</p></div>
       ) : (

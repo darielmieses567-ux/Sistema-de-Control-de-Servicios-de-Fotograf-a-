@@ -64,7 +64,7 @@ export default function Pagos() {
         observacion: formulario.observacion.trim() || null,
       }) })
       setFormulario({ ...nuevoPago })
-      setAviso('Pago guardado correctamente en la base de datos.')
+      setAviso('Pago registrado correctamente.')
       await Promise.all([cargarPagos(seleccion), cargarCatalogos()])
     } catch (fallo) { setError(fallo.message) }
     finally { setProcesando(false) }
@@ -77,7 +77,7 @@ export default function Pagos() {
       <div className="op-campos"><label>Selecciona la sesión
         <select value={seleccion} onChange={(e) => { setSeleccion(e.target.value); setAviso('') }}>
           <option value="">Seleccionar</option>{sesiones.map((s) => <option key={s.id} value={s.id}>
-            Sesión #{s.id} — {nombrePersona(clientes, s.clienteId, 'Cliente')} ({s.estado})
+            Sesión #{s.id} — {nombrePersona(clientes, s.clienteId, 'Cliente')} ({s.estado === 'Cancelada' ? 'Cancelada' : Number(s.precioAcordado) > 0 && Number(s.montoPagado) >= Number(s.precioAcordado) ? 'Pagada' : Number(s.montoPagado) > 0 ? 'Abono parcial' : 'Sin pagar'})
           </option>)}
         </select>
       </label></div>

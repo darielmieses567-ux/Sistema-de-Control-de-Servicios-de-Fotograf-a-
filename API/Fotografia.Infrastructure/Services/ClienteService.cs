@@ -77,13 +77,24 @@ namespace Fotografia.Infrastructure.Services
             if (cliente == null)
                 throw new KeyNotFoundException("Cliente no encontrado.");
 
-            // Evitamos borrar clientes que ya tienen sesiones vinculadas.
-            var sesiones = await _sesionRepository.ObtenerPorClienteAsync(id);
-            if (sesiones.Count > 0)
-                throw new InvalidOperationException(
-                    "No se puede eliminar este cliente porque tiene sesiones registradas.");
+            if (!cliente.Archivado)
+            {
+                cliente.Archivado = true;
+                await _clienteRepository.ActualizarAsync(cliente);
+            }
+        }
 
-            await _clienteRepository.EliminarAsync(id);
+        public async Task RestaurarClienteAsync(int id)
+        {
+            var cliente = await _clienteRepository.ObtenerPorIdAsync(id);
+            if (cliente == null)
+                throw new KeyNotFoundException("Cliente no encontrado.");
+
+            if (cliente.Archivado)
+            {
+                cliente.Archivado = false;
+                await _clienteRepository.ActualizarAsync(cliente);
+            }
         }
 
         private static void NormalizarYValidar(Cliente cliente)

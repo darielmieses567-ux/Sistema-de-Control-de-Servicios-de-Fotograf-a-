@@ -50,7 +50,7 @@ export default function Reportes() {
   return <section className="panel op-panel">
     <div className="panel-encabezado"><div>
       <h2>Reportes del estudio</h2>
-      <p>Ingresos, sesiones por fotógrafo y saldos pendientes consultados en SQL Server.</p>
+      <p>Consulta ingresos, actividad y saldos pendientes del estudio.</p>
     </div></div>
     <div className="op-formulario">
       <div className="op-campos">
@@ -79,6 +79,6 @@ export default function Reportes() {
         <td>#{x.sesionId}</td><td>{nombrePersona(clientes, x.clienteId, 'Cliente')}</td>
         <td>{moneda(x.precioAcordado)}</td><td>{moneda(x.montoPagado)}</td><td>{moneda(x.saldoPendiente)}</td>
       </tr>)}</tbody></table></div> : <div className="op-vacio">{cargando ? 'Consultando...' : 'No hay pagos pendientes.'}</div>}
-    <div className="op-pie">Los reportes se calculan sobre los datos disponibles en la API.</div>
+    <div className="op-pie">Los reportes se calculan con los registros del estudio.</div>
   </section>
 }

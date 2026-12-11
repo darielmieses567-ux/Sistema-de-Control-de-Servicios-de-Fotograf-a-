@@ -22,6 +22,7 @@ export default function Clientes({ onChange }) {
   const [editandoId, setEditandoId] = useState(null)
   const [formulario, setFormulario] = useState(formularioVacio)
   const [busqueda, setBusqueda] = useState('')
+  const [mostrarArchivados, setMostrarArchivados] = useState(false)
 
   const cargarClientes = useCallback(async () => {
     setCargando(true)
@@ -30,7 +31,7 @@ export default function Clientes({ onChange }) {
       const respuesta = await fetch(ruta)
       if (!respuesta.ok) throw new Error(await leerRespuestaError(respuesta))
       const datos = await respuesta.json()
-      if (!Array.isArray(datos)) throw new Error('La API no devolvió una lista de clientes.')
+      if (!Array.isArray(datos)) throw new Error('No se pudo leer la lista de clientes.')
       setClientes(datos)
       onChange?.()
     } catch (e) {
@@ -94,35 +95,52 @@ export default function Clientes({ onChange }) {
   }
 
   async function eliminarCliente(cliente) {
-    const seguro = window.confirm(`¿Eliminar a ${cliente.nombre} ${cliente.apellido}? Esta acción no se puede deshacer.`)
-    if (!seguro) return
+    if (!window.confirm(`¿Archivar a ${cliente.nombre} ${cliente.apellido}? Se ocultará de los clientes activos, pero sus sesiones y pagos se conservarán.`)) return
     setProcesando(true)
     setError('')
     setAviso('')
     try {
       const respuesta = await fetch(`${ruta}/${cliente.id}`, { method: 'DELETE' })
       if (!respuesta.ok) throw new Error(await leerRespuestaError(respuesta))
-      setAviso('Cliente eliminado correctamente.')
+      setAviso('Cliente archivado correctamente. Sus sesiones y pagos se conservaron.')
       await cargarClientes()
     } catch (e) {
-      setError(`No se pudo eliminar el cliente: ${e.message}`)
+      setError(`No se pudo archivar el cliente: ${e.message}`)
     } finally {
       setProcesando(false)
     }
   }
 
-  const filtrados = clientes.filter((c) =>
+  async function restaurarCliente(cliente) {
+    if (!window.confirm(`¿Restaurar a ${cliente.nombre} ${cliente.apellido} a la lista de clientes activos?`)) return
+    setProcesando(true)
+    setError('')
+    setAviso('')
+    try {
+      const respuesta = await fetch(`${ruta}/${cliente.id}/restaurar`, { method: 'PUT' })
+      if (!respuesta.ok) throw new Error(await leerRespuestaError(respuesta))
+      setAviso('Cliente restaurado correctamente.')
+      await cargarClientes()
+    } catch (e) {
+      setError(`No se pudo restaurar el cliente: ${e.message}`)
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  const filtrados = clientes.filter((c) => Boolean(c.archivado) === mostrarArchivados &&
     [c.nombre, c.apellido, c.telefono, c.correo].join(' ').toLowerCase().includes(busqueda.toLowerCase()))
 
   return (
     <section className="panel clientes-panel">
       <div className="panel-encabezado clientes-cabecera">
-        <div><h2>Clientes registrados</h2><p>Consulta, registra y actualiza clientes con datos reales de SQL Server.</p></div>
+        <div><h2>Clientes registrados</h2><p>Consulta, registra y administra tus clientes.</p></div>
         <button type="button" className="boton-primario" onClick={nuevoCliente}>+ Nuevo cliente</button>
       </div>
       <div className="clientes-herramientas">
         <input aria-label="Buscar clientes" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, teléfono o correo..." />
         <button type="button" className="clientes-boton-secundario" onClick={cargarClientes} disabled={cargando}>↻ Actualizar</button>
+        <button type="button" className="clientes-boton-secundario" onClick={() => setMostrarArchivados((antes) => !antes)}>{mostrarArchivados ? 'Ver clientes activos' : 'Ver archivados'}</button>
       </div>
       {error && <div className="mensaje mensaje-error clientes-mensaje" role="alert">{error}</div>}
       {aviso && <div className="mensaje mensaje-exito clientes-mensaje" role="status">{aviso}</div>}
@@ -156,7 +174,7 @@ export default function Clientes({ onChange }) {
         </form>
       )}
       {cargando ? (
-        <div className="estado-vacio"><p>Cargando clientes desde la API...</p></div>
+        <div className="estado-vacio"><p>Cargando clientes...</p></div>
       ) : filtrados.length === 0 ? (
         <div className="estado-vacio"><h3>No se encontraron clientes</h3><p>Registra uno nuevo o cambia el texto de búsqueda.</p></div>
       ) : (
@@ -171,8 +189,14 @@ export default function Clientes({ onChange }) {
                   <td>{cliente.telefono || '—'}</td>
                   <td>{cliente.correo || '—'}</td>
                   <td className="clientes-acciones">
-                    <button type="button" className="clientes-boton-secundario" onClick={() => editarCliente(cliente)} disabled={procesando}>Editar</button>
-                    <button type="button" className="clientes-boton-peligro" onClick={() => eliminarCliente(cliente)} disabled={procesando}>Eliminar</button>
+                    {cliente.archivado ? (
+                      <button type="button" className="clientes-boton-secundario" onClick={() => restaurarCliente(cliente)} disabled={procesando}>Restaurar</button>
+                    ) : (
+                      <>
+                        <button type="button" className="clientes-boton-secundario" onClick={() => editarCliente(cliente)} disabled={procesando}>Editar</button>
+                        <button type="button" className="clientes-boton-peligro" onClick={() => eliminarCliente(cliente)} disabled={procesando}>Archivar</button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}

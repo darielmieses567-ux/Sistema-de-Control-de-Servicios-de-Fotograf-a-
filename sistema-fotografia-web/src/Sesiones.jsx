@@ -78,7 +78,7 @@ export default function Sesiones() {
   }
 
   async function cancelar(id) {
-    if (!window.confirm(`¿Cancelar la sesión #${id}? Esta acción cambia su estado en SQL Server.`)) return
+    if (!window.confirm(`¿Cancelar la sesión #${id}? La sesión se conservará en el historial.`)) return
     setError(''); setAviso(''); setProcesando(true)
     try {
       await apiJson(`/api/fotografia/sesiones/${id}/cancelar`, { method: 'PUT' })
@@ -133,7 +133,7 @@ export default function Sesiones() {
       <h3>Registrar una sesión</h3>
       <div className="op-campos">
         <label>Cliente *<select required value={formulario.clienteId} onChange={(e) => cambiar('clienteId', e.target.value)}>
-          <option value="">Seleccionar cliente</option>{clientes.map((x) => <option key={x.id} value={x.id}>{x.nombre} {x.apellido}</option>)}
+          <option value="">Seleccionar cliente</option>{clientes.filter((x) => !x.archivado).map((x) => <option key={x.id} value={x.id}>{x.nombre} {x.apellido}</option>)}
         </select></label>
         <label>Fotógrafo *<select required value={formulario.fotografoId} onChange={(e) => cambiar('fotografoId', e.target.value)}>
           <option value="">Seleccionar fotógrafo</option>{fotografos.map((x) => <option key={x.id} value={x.id}>{x.nombre} {x.apellido}</option>)}
@@ -173,7 +173,27 @@ export default function Sesiones() {
         <td>{nombrePersona(clientes, s.clienteId, 'Cliente')}</td>
         <td>{nombrePersona(fotografos, s.fotografoId, 'Fotógrafo')}</td>
         <td>{paquetes.find((p) => p.id === s.paqueteId)?.nombre || `Paquete #${s.paqueteId}`}</td>
-        <td>{fechaVisible(s.fechaSesion)}</td><td>{s.estado}</td>
+        <td>{fechaVisible(s.fechaSesion)}</td><td>
+  <div>{s.estado}</div>
+
+  <small style={{
+    display: 'block',
+    marginTop: 5,
+    fontWeight: 600,
+    color:
+      Number(s.precioAcordado) > 0 &&
+      Number(s.montoPagado) >= Number(s.precioAcordado)
+        ? '#0f766e'
+        : '#64748b'
+  }}>
+    {Number(s.precioAcordado) > 0 &&
+    Number(s.montoPagado) >= Number(s.precioAcordado)
+      ? 'Pago: Pagada'
+      : Number(s.montoPagado) > 0
+        ? 'Pago: Abono parcial'
+        : 'Pago: Sin pagar'}
+  </small>
+</td>
         <td>{moneda(Math.max(0, Number(s.precioAcordado) - Number(s.montoPagado)))}</td>
         <td><div className="op-acciones">
           <button className="op-btn" type="button" disabled={procesando || s.estado === 'Cancelada'} onClick={() => { setEditandoFecha(s.id); setEditandoEntrega(null); setNuevaFecha('') }}>Reprogramar</button>

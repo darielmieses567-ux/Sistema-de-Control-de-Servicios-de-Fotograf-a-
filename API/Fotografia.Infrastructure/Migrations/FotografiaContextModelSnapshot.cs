@@ -35,6 +35,9 @@ namespace Fotografia.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("Archivado")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Correo")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");

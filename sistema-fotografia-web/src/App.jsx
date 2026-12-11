@@ -27,7 +27,42 @@ function mostrarFecha(fecha) {
   })
 }
 
+function mostrarNombre(registros, id, tipo) {
+  const persona = registros.find((p) => Number(p.id) === Number(id))
+  const nombreCompleto = [persona?.nombre, persona?.apellido].filter(Boolean).join(' ').trim()
+  return nombreCompleto || `${tipo} #${id}`
+}
+
 function TablaEntregas({ entregas, atrasadas, onCompletar, guardando }) {
+  const [clientesParaEntregas, setClientesParaEntregas] = useState([])
+  const [fotografosParaEntregas, setFotografosParaEntregas] = useState([])
+
+  useEffect(() => {
+    let activo = true
+
+    async function cargarNombres() {
+      try {
+        const [respuestaClientes, respuestaFotografos] = await Promise.all([
+          fetch('/api/fotografia/clientes'),
+          fetch('/api/fotografia/fotografos'),
+        ])
+        if (!respuestaClientes.ok || !respuestaFotografos.ok) return
+
+        const [clientes, fotografos] = await Promise.all([
+          respuestaClientes.json(),
+          respuestaFotografos.json(),
+        ])
+        if (!activo) return
+        if (Array.isArray(clientes)) setClientesParaEntregas(clientes)
+        if (Array.isArray(fotografos)) setFotografosParaEntregas(fotografos)
+      } catch {
+        // Si falla una consulta, se muestran los identificadores existentes.
+      }
+    }
+
+    cargarNombres()
+    return () => { activo = false }
+  }, [entregas])
   if (!entregas.length) {
     return (
       <div className="estado-vacio">
@@ -53,8 +88,8 @@ function TablaEntregas({ entregas, atrasadas, onCompletar, guardando }) {
           {entregas.map((entrega) => (
             <tr key={entrega.id}>
               <td className="identificador">#{entrega.id}</td>
-              <td>Cliente #{entrega.clienteId}</td>
-              <td>Fotógrafo #{entrega.fotografoId}</td>
+              <td>{mostrarNombre(clientesParaEntregas, entrega.clienteId, "Cliente")}</td>
+              <td>{mostrarNombre(fotografosParaEntregas, entrega.fotografoId, "Fotógrafo")}</td>
               <td>{mostrarFecha(entrega.fechaEstimadaEntrega)}</td>
               <td>
                 <span className={idsAtrasados.has(entrega.id) ? 'etiqueta etiqueta-roja' : 'etiqueta etiqueta-ambar'}>
@@ -88,6 +123,8 @@ function App() {
   const [aviso, setAviso] = useState('')
   const [guardando, setGuardando] = useState(null)
   const [totalClientes, setTotalClientes] = useState(null)
+  const [ingresosMes, setIngresosMes] = useState(null)
+  const [cargandoIngresos, setCargandoIngresos] = useState(true)
 
   // Estas rutas YA existen en nuestra API de fotografía.
   const cargarEntregas = useCallback(async () => {
@@ -99,7 +136,7 @@ function App() {
         fetch('/api/fotografia/entregas/atrasadas'),
       ])
       if (!respuestaPendientes.ok || !respuestaAtrasadas.ok) {
-        throw new Error('La API devolvió un error al consultar entregas.')
+        throw new Error('No fue posible consultar las entregas.')
       }
       const listaPendientes = await respuestaPendientes.json()
       const listaAtrasadas = await respuestaAtrasadas.json()
@@ -109,7 +146,7 @@ function App() {
       setPendientes(listaPendientes)
       setAtrasadas(listaAtrasadas)
     } catch (fallo) {
-      setError(`${fallo.message} Comprueba que SistemaFotografia.API esté ejecutándose con F5.`)
+      setError(`${fallo.message} Revisa la conexión del sistema.`)
     } finally {
       setCargando(false)
     }
@@ -124,13 +161,53 @@ function App() {
       const respuesta = await fetch('/api/fotografia/clientes')
       if (!respuesta.ok) throw new Error('No se pudo consultar clientes')
       const datos = await respuesta.json()
-      setTotalClientes(Array.isArray(datos) ? datos.length : null)
+      setTotalClientes(Array.isArray(datos) ? datos.filter((c) => !c.archivado).length : null)
     } catch {
       setTotalClientes(null)
     }
   }, [])
 
   useEffect(() => { cargarTotalClientes() }, [cargarTotalClientes])
+
+  const cargarIngresos = useCallback(async () => {
+    setCargandoIngresos(true)
+
+    try {
+      const hoy = new Date()
+      const primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1)
+
+      const fechaISO = (fecha) =>
+        `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`
+
+      const desde = `${fechaISO(primerDia)}T00:00:00`
+      const hasta = `${fechaISO(hoy)}T23:59:59`
+
+      const url = `/api/fotografia/reportes/ingresos?fechaInicio=${desde}&fechaFin=${hasta}`
+
+      const respuesta = await fetch(url)
+
+      if (!respuesta.ok) {
+        throw new Error('No se pudieron consultar los ingresos.')
+      }
+
+      const datos = await respuesta.json()
+      const total = Number(datos.totalIngresos)
+
+      if (!Number.isFinite(total) || datos.totalIngresos == null) {
+        throw new Error('La API no devolvio un total valido.')
+      }
+
+      setIngresosMes(total)
+    } catch {
+      setIngresosMes(null)
+    } finally {
+      setCargandoIngresos(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    cargarIngresos()
+  }, [cargarIngresos])
 
 
   async function completarEntrega(id) {
@@ -176,7 +253,7 @@ function App() {
               key={item.id}
               type="button"
               className={seccion === item.id ? 'enlace-menu activo' : 'enlace-menu'}
-              onClick={() => { setSeccion(item.id); setAviso('') }}
+              onClick={() => { setSeccion(item.id); setAviso(''); if (item.id === 'inicio') { cargarEntregas(); cargarTotalClientes(); cargarIngresos() } }}
             >
               <span className="icono-menu" aria-hidden="true">{item.icono}</span>
               <span>{item.nombre}</span>
@@ -185,14 +262,14 @@ function App() {
         </nav>
         <div className="barra-pie">
           <div className="punto-version" />
-          <div><strong>Proyecto final</strong><span>React + ASP.NET Core</span></div>
+          <div><strong>FotoGestión</strong><span>Administración del estudio</span></div>
         </div>
       </aside>
 
       <main className="contenido">
         <header className="barra-superior">
           <div className="ruta">Sistema de Fotografía <span>/</span> {actual.nombre}</div>
-          <div className="usuario">Modo desarrollo <span className="avatar">FG</span></div>
+          <div className="usuario">Administración <span className="avatar">FG</span></div>
         </header>
 
         <div className="cuerpo">
@@ -205,7 +282,7 @@ function App() {
                   `Área de administración de ${actual.nombre.toLowerCase()}.`}</p>
             </div>
             {(paginaInicio || paginaEntregas) && (
-              <button type="button" className="boton-primario" onClick={cargarEntregas} disabled={cargando}>
+              <button type="button" className="boton-primario" onClick={() => { cargarEntregas(); cargarTotalClientes(); cargarIngresos() }} disabled={cargando || cargandoIngresos}>
                 ↻ {cargando ? 'Consultando...' : 'Actualizar datos'}
               </button>
             )}
@@ -217,26 +294,23 @@ function App() {
           {paginaInicio && (
             <>
               <div className="estadisticas">
-                <div className="estadistica"><div className="estadistica-icono icono-azul">▧</div><p>Entregas pendientes</p><strong>{cargando || error ? '—' : pendientes.length}</strong><span>Datos de la API</span></div>
+                <div className="estadistica"><div className="estadistica-icono icono-azul">▧</div><p>Entregas pendientes</p><strong>{cargando || error ? '—' : pendientes.length}</strong><span>Por entregar</span></div>
                 <div className="estadistica"><div className="estadistica-icono icono-rosa">!</div><p>Entregas atrasadas</p><strong>{cargando || error ? '—' : atrasadas.length}</strong><span>Requieren atención</span></div>
-                <div className="estadistica"><div className="estadistica-icono icono-violeta">♙</div><p>Clientes</p><strong>{totalClientes ?? "—"}</strong><span>{totalClientes == null ? "Consulta no disponible" : "Registrados en la API"}</span></div>
-                <div className="estadistica"><div className="estadistica-icono icono-verde">▤</div><p>Pagos</p><strong>—</strong><span>Consulta pendiente de integrar</span></div>
+                <div className="estadistica"><div className="estadistica-icono icono-violeta">♙</div><p>Clientes</p><strong>{totalClientes ?? "—"}</strong><span>{totalClientes == null ? "Consulta no disponible" : "Clientes activos"}</span></div>
+                <div className="estadistica"><div className="estadistica-icono icono-verde">▤</div><p>Pagos</p><strong>{cargandoIngresos || ingresosMes == null ? '—' : Number(ingresosMes).toLocaleString('es-DO', { style: 'currency', currency: 'DOP' })}</strong><span>Ingresos del mes</span></div>
               </div>
 
               <section className="panel">
                 <div className="panel-encabezado">
-                  <div><h2>Entregas pendientes</h2><p>Información real consultada desde nuestra API.</p></div>
+                  <div><h2>Entregas pendientes</h2><p>Seguimiento de las entregas del estudio.</p></div>
                   <button type="button" className="boton-texto" onClick={() => setSeccion('entregas')}>Ver todas →</button>
                 </div>
-                {cargando ? <div className="estado-vacio"><p>Consultando entregas...</p></div> : error ? <div className="estado-vacio"><p>La información estará disponible cuando se conecte la API.</p></div> : (
+                {cargando ? <div className="estado-vacio"><p>Consultando entregas...</p></div> : error ? <div className="estado-vacio"><p>No fue posible consultar las entregas.</p></div> : (
                   <TablaEntregas entregas={pendientes.slice(0, 5)} atrasadas={atrasadas} onCompletar={completarEntrega} guardando={guardando} />
                 )}
               </section>
 
-              <div className="nota-inferior">
-                <span className="nota-icono">i</span>
-                <div><strong>Primera versión del frontend</strong><p>Las ocho secciones están conectadas a la API. Prueba cada operación antes de entregar el proyecto.</p></div>
-              </div>
+              
             </>
           )}
 
@@ -246,7 +320,7 @@ function App() {
                 <div><h2>Listado de entregas pendientes</h2><p>Las atrasadas se muestran destacadas.</p></div>
                 <span className="etiqueta etiqueta-neutra">{!cargando && !error ? `${pendientes.length} pendientes` : 'Consultando'}</span>
               </div>
-              {cargando ? <div className="estado-vacio"><p>Consultando entregas...</p></div> : error ? <div className="estado-vacio"><p>Comprueba que la API esté ejecutándose.</p></div> : (
+              {cargando ? <div className="estado-vacio"><p>Consultando entregas...</p></div> : error ? <div className="estado-vacio"><p>No fue posible consultar las entregas.</p></div> : (
                 <TablaEntregas entregas={pendientes} atrasadas={atrasadas} onCompletar={completarEntrega} guardando={guardando} />
               )}
             </section>

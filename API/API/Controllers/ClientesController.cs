@@ -22,7 +22,7 @@ namespace API.Controllers
             var clientes = await _clienteService.ObtenerClientesAsync();
             return Ok(clientes.Select(c => new
             {
-                c.Id, c.Nombre, c.Apellido, c.Telefono, c.Correo
+                c.Id, c.Nombre, c.Apellido, c.Telefono, c.Correo, c.Archivado
             }));
         }
 
@@ -36,7 +36,7 @@ namespace API.Controllers
             return Ok(new
             {
                 cliente.Id, cliente.Nombre, cliente.Apellido,
-                cliente.Telefono, cliente.Correo
+                cliente.Telefono, cliente.Correo, cliente.Archivado
             });
         }
 
@@ -80,6 +80,20 @@ namespace API.Controllers
             }
             catch (KeyNotFoundException ex) { return NotFound(new { mensaje = ex.Message }); }
             catch (InvalidOperationException ex) { return Conflict(new { mensaje = ex.Message }); }
+        }
+
+                [HttpPut("{id:int}/restaurar")]
+        public async Task<IActionResult> RestaurarCliente(int id)
+        {
+            try
+            {
+                await _clienteService.RestaurarClienteAsync(id);
+                return Ok(new { mensaje = "Cliente restaurado correctamente." });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { mensaje = ex.Message });
+            }
         }
 
         private static Cliente Convertir(ClienteCreateDto dto) => new Cliente
