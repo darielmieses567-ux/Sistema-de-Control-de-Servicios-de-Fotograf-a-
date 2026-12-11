@@ -1,0 +1,16 @@
+.catalogo-cabecera { flex-wrap: wrap; }
+.catalogo-herramientas { display: flex; gap: 12px; padding: 0 24px 20px; }
+.catalogo-herramientas input { flex: 1; min-width: 160px; width: 100%; border: 1px solid #d6dfe9; border-radius: 9px; padding: 12px; color: #21354e; background: white; font: inherit; }
+.catalogo-secundario { border: 1px solid #d1dfe5; background: white; color: #176b79; border-radius: 9px; padding: 8px 12px; font-weight: 650; cursor: pointer; }
+.catalogo-peligro { background: #fff5f4; color: #a93c36; border: 1px solid #f4c8c5; border-radius: 9px; padding: 8px 12px; font-weight: 650; cursor: pointer; }
+.catalogo-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.catalogo-mensaje { margin: 0 24px 20px; }
+.catalogo-formulario { margin: 0 23px 20px; padding: 22px; border-radius: 12px; border: 1px solid #dce6ee; background: #f8fbfd; }
+.catalogo-cabecera-formulario { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.catalogo-cabecera-formulario h3 { margin: 0; color: #1b2f46; font-size: 16px; }
+.catalogo-campos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+.catalogo-campos label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: #51637b; }
+.catalogo-campos input { border: 1px solid #cbd7e2; border-radius: 8px; padding: 11px; color: #1b2f46; background: white; font: inherit; font-size: 14px; }
+.catalogo-campos input:focus { outline: 2px solid #53b4ae; outline-offset: 1px; }
+.catalogo-pie { border-top: 1px solid #e6ebf3; padding: 13px 23px; font-size: 12px; color: #7b8ca2; }
+@media (max-width: 760px) { .catalogo-herramientas { flex-direction: column; } .catalogo-campos { grid-template-columns: 1fr; } }

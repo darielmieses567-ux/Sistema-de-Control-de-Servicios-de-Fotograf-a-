@@ -1,0 +1,62 @@
+classDiagram
+    class BaseEntity {
+      <<abstract>>
+      +int Id
+    }
+    class Cliente {
+      +string Nombre
+      +string Apellido
+      +string Telefono
+      +string Correo
+    }
+    class Fotografo {
+      +string Nombre
+      +string Apellido
+      +string Especialidad
+    }
+    class Paquete {
+      +string Nombre
+      +decimal Precio
+      +int CantidadFotos
+    }
+    class Sesion {
+      +DateTime FechaSesion
+      +int ClienteId
+      +int FotografoId
+      +int PaqueteId
+      +decimal PrecioAcordado
+      +decimal MontoPagado
+    }
+    class Pago {
+      +int SesionId
+      +decimal Monto
+    }
+    class PoliticaCotizacion {
+      <<abstract>>
+      +string Nombre
+      +CalcularTotal(decimal) decimal*
+    }
+    class CotizacionNormal {
+      +CalcularTotal(decimal) decimal
+    }
+    class CotizacionConDescuento {
+      +decimal DescuentoPorcentaje
+      +CalcularTotal(decimal) decimal
+    }
+    class CotizadorPaquetes {
+      +Calcular(Paquete) decimal
+      +Calcular(Paquete, decimal) decimal
+    }
+    BaseEntity <|-- Cliente
+    BaseEntity <|-- Fotografo
+    BaseEntity <|-- Paquete
+    BaseEntity <|-- Sesion
+    BaseEntity <|-- Pago
+    Cliente "1" --> "0..*" Sesion
+    Fotografo "1" --> "0..*" Sesion
+    Paquete "1" --> "0..*" Sesion
+    Sesion "1" --> "0..*" Pago
+    PoliticaCotizacion <|-- CotizacionNormal
+    PoliticaCotizacion <|-- CotizacionConDescuento
+    CotizadorPaquetes ..> PoliticaCotizacion
+    CotizadorPaquetes ..> Paquete

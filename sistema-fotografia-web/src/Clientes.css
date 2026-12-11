@@ -1,0 +1,20 @@
+/* Estilos específicos de la sección Clientes. Mantienen el diseño original de FotoGestión. */
+.clientes-cabecera { flex-wrap: wrap; }
+.clientes-herramientas { display: flex; gap: 12px; padding: 0 24px 20px; }
+.clientes-herramientas input { flex: 1; width: 100%; min-width: 140px; border: 1px solid #d6dfe9; border-radius: 9px; padding: 12px; color: #21354e; background: #fff; font: inherit; }
+.clientes-boton-secundario { border: 1px solid #d1dfe5; background: #fff; color: #176b79; border-radius: 9px; padding: 8px 12px; font-weight: 650; }
+.clientes-boton-secundario:hover { background: #f0f8fa; }
+.clientes-boton-peligro { background: #fff5f4; color: #a93c36; border: 1px solid #f4c8c5; border-radius: 9px; padding: 8px 12px; font-weight: 650; }
+.clientes-boton-peligro:hover { background: #ffe6e2; }
+.clientes-acciones { display: flex; gap: 7px; }
+.clientes-mensaje { margin: 0 24px 20px; }
+.clientes-formulario { padding: 22px; margin: 0 23px 20px; border-radius: 12px; border: 1px solid #dce6ee; background: #f8fbfd; }
+.clientes-formulario-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+.clientes-formulario h3 { margin: 0; font-size: 16px; color: #1b2f46; }
+.clientes-campos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.clientes-campos label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 12px; color: #51637b; }
+.clientes-campos input { border: 1px solid #cbd7e2; border-radius: 8px; padding: 11px; background: #fff; color: #1b2f46; font: inherit; font-size: 14px; }
+.clientes-campos input:focus { outline: 2px solid #53b4ae; outline-offset: 1px; }
+.clientes-ayuda { color: #66768d; font-size: 12px; margin: 14px 0; }
+.clientes-pie { border-top: 1px solid #e6ebf3; padding: 13px 23px; color: #7b8ca2; font-size: 12px; }
+@media (max-width: 760px) { .clientes-campos { grid-template-columns: 1fr; } .clientes-herramientas { flex-direction: column; } .clientes-acciones { flex-wrap: wrap; } }
