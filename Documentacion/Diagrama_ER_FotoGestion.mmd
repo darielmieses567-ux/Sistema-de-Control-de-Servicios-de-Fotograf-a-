@@ -1,0 +1,25 @@
+erDiagram
+    CLIENTES ||--o{ SESIONES : "tiene"
+    FOTOGRAFOS ||--o{ SESIONES : "realiza"
+    PAQUETES ||--o{ SESIONES : "incluye"
+    SESIONES ||--o{ PAGOS : "recibe"
+
+    CLIENTES {
+        int Id PK
+    }
+    FOTOGRAFOS {
+        int Id PK
+    }
+    PAQUETES {
+        int Id PK
+    }
+    SESIONES {
+        int Id PK
+        int ClienteId FK
+        int FotografoId FK
+        int PaqueteId FK
+    }
+    PAGOS {
+        int Id PK
+        int SesionId FK
+    }
