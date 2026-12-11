@@ -1,143 +1,88 @@
-\# Sistema de Control de Servicios de Fotografía
+# Sistema de Control de Servicios de Fotografía
 
+## Descripción
 
+Este es mi proyecto final de programación. Consiste en una aplicación web llamada FotoGestión que permite llevar el control de los servicios de un estudio fotográfico.
 
-Proyecto académico desarrollado en C# con ASP.NET Core Web API, Entity Framework Core y SQL Server.
+La idea es organizar en un solo lugar la información de los clientes, fotógrafos, paquetes, sesiones, pagos y entregas.
 
+## Tecnologías utilizadas
 
+- C# y ASP.NET Core Web API.
+- React para la página web.
+- SQL Server para guardar los datos.
+- Entity Framework Core para trabajar con la base de datos.
+- Visual Studio para desarrollar el backend.
+- Node.js y Vite para ejecutar React.
+- Git y GitHub para guardar los cambios.
 
-\## Descripción
+## Funciones del sistema
 
+El sistema tiene diferentes secciones:
 
+- Clientes: registrar, consultar y actualizar sus datos.
+- Fotógrafos: consultar y administrar su información.
+- Paquetes: consultar paquetes y calcular precios con descuentos.
+- Sesiones: registrar, consultar y reprogramar sesiones fotográficas.
+- Pagos: registrar abonos y consultar el dinero pendiente.
+- Entregas: consultar trabajos pendientes y atrasados.
+- Reportes: consultar ingresos, sesiones por fotógrafo y saldos pendientes.
 
-Sistema para gestionar clientes, fotógrafos, paquetes fotográficos, sesiones, pagos y entregas.
+Algunas operaciones adicionales, como eliminar registros y completar entregas, todavía requieren pruebas finales.
 
+## Organización del proyecto
 
+El proyecto de C# está dividido en tres partes:
 
-Incluye reglas de negocio para evitar clientes duplicados, conflictos de horarios y pagos superiores al saldo pendiente.
+- Fotografia.Domain: contiene las entidades, interfaces y clases de dominio.
+- Fotografia.Infrastructure: contiene los servicios, repositorios y el acceso a SQL Server.
+- SistemaFotografia.API: contiene los controladores que permiten comunicar React con el backend.
 
+La carpeta sistema-fotografia-web contiene la página desarrollada con React.
 
+La carpeta Documentacion contiene los requisitos, el diagrama de clases y la explicación de programación orientada a objetos.
 
-\## Estructura del proyecto
+## Cómo ejecutar el proyecto
 
+Para ejecutar el sistema localmente se necesita tener instalado Visual Studio con .NET, SQL Server LocalDB y Node.js.
 
+Primero se debe abrir la solución de C# en Visual Studio y comprobar que la base de datos FotografiaDB esté configurada y actualizada.
 
-La solución contiene tres proyectos:
+Después se ejecuta SistemaFotografia.API con F5.
 
+Para iniciar React, se abre una terminal dentro de la carpeta sistema-fotografia-web y se ejecutan estos comandos:
 
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
-\- \*\*SistemaFotografia.API:\*\* controladores REST, DTOs y configuración de la API.
+Luego se abre la dirección que muestra Vite, normalmente http://localhost:5173.
 
-\- \*\*Fotografia.Domain:\*\* entidades e interfaces de repositorios.
+Para que las consultas funcionen, la API y la base de datos también deben estar disponibles.
 
-\- \*\*Fotografia.Infrastructure:\*\* acceso a datos, repositorios, servicios y migraciones.
+## Programación orientada a objetos
 
+En este proyecto utilicé clases, objetos, constructores, herencia, abstracción, polimorfismo y sobrecarga de métodos.
 
+Un ejemplo se encuentra en el archivo Cotizaciones.cs, donde desarrollé distintas formas de calcular el precio de los paquetes fotográficos.
 
-\## Funcionalidades
+## Pruebas realizadas
 
+Realicé pruebas desde Swagger y desde React.
 
+Entre ellas están el registro de clientes, la consulta de fotógrafos y paquetes, el cálculo de descuentos, el registro de pagos, la consulta de reportes y la reprogramación de sesiones.
 
-\- Registro de clientes y validación de duplicados.
+También comprobé que varios cambios permanecieran guardados después de actualizar la página.
 
-\- Programación, reprogramación y cancelación de sesiones.
+## Estado del proyecto
 
-\- Validación de disponibilidad de fotógrafos.
+El sistema funciona localmente en mi computadora. El código se encuentra en GitHub para poder revisarlo.
 
-\- Registro de anticipos y pagos parciales.
+Todavía no está publicado como una página web accesible desde cualquier computadora. Para utilizarlo desde otro equipo se necesita configurar y ejecutar sus componentes, o realizar un despliegue.
 
-\- Consulta de saldos pendientes.
+## Conclusión
 
-\- Programación y seguimiento de entregas.
+Con este proyecto pude poner en práctica varios temas vistos en clase y comprender mejor cómo se relacionan una página web, una API y una base de datos.
 
-\- Reportes de ingresos, sesiones por fotógrafo y pagos pendientes.
-
-
-
-\## Tecnologías
-
-
-
-\- C#
-
-\- .NET 10
-
-\- ASP.NET Core Web API
-
-\- Entity Framework Core
-
-\- SQL Server LocalDB
-
-\- Swagger / OpenAPI
-
-\- Git y GitHub
-
-
-
-\## Requisitos
-
-
-
-\- Visual Studio compatible con .NET 10.
-
-\- SDK de .NET 10.
-
-\- SQL Server LocalDB.
-
-\- Herramientas de Entity Framework Core.
-
-
-
-\## Abrir el proyecto
-
-
-
-1\. Clonar el repositorio desde GitHub.
-
-2\. Abrir el archivo `API/API/SistemaFotografia.slnx` en Visual Studio.
-
-3\. Restaurar los paquetes NuGet.
-
-4\. Configurar la cadena `FotografiaConnection` de `appsettings.json`.
-
-5\. Crear o actualizar la base de datos mediante las migraciones de Entity Framework Core, una vez verificadas.
-
-6\. Ejecutar `SistemaFotografia.API`.
-
-7\. Abrir Swagger para probar los endpoints.
-
-
-
-\## Base de datos
-
-
-
-La base de datos utilizada es `FotografiaDB`.
-
-
-
-Contiene las entidades:
-
-
-
-\- Clientes
-
-\- Fotografos
-
-\- Paquetes
-
-\- Sesiones
-
-\- Pagos
-
-
-
-La estructura de la base de datos se administra mediante migraciones de Entity Framework Core.
-
-
-
-\## Estado
-
-
-
-Las funcionalidades principales fueron probadas manualmente utilizando Swagger y SQL Server. Las pruebas unitarias automatizadas y la verificación de una instalación limpia quedan pendientes.
+También aprendí a organizar el código en capas y a aplicar conceptos de programación orientada a objetos en un sistema basado en una necesidad real.
