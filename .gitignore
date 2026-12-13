@@ -21,6 +21,3 @@
 
 # Archivos que no forman parte de esta entrega
 API/API/*.sql
-API/Fotografia.Application/
-API/API/SistemaFotografiaDesarrollo.slnx
-WebApplication1/

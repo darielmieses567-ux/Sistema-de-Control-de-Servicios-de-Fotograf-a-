@@ -242,7 +242,12 @@ function App() {
     <div className="aplicacion">
       <aside className="barra-lateral">
         <div className="marca">
-          <div className="marca-icono">📷</div>
+          <div className="marca-icono">
+  <img
+    src="/logo-fotogestion.svg"
+    alt="Logo de FotoGestión"
+  />
+</div>
           <div><strong>FotoGestión</strong><span>Control de servicios</span></div>
         </div>
 

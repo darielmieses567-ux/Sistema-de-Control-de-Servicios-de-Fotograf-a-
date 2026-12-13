@@ -1,0 +1,5 @@
+﻿<Solution>
+  <Project Path="API/Fotografia.Domain/Fotografia.Domain.csproj" />
+  <Project Path="API/Fotografia.Infrastructure/Fotografia.Infrastructure.csproj" />
+  <Project Path="API/API/SistemaFotografia.API.csproj" />
+</Solution>
